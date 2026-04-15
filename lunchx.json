@@ -1,0 +1,21 @@
+{
+  "name": "LaunchX Coin",
+  "symbol": "LX",
+  "description": "A deflationary token powered by real market activity. Trading volume generates yield → yield funds buybacks → buybacks permanently reduce supply.",
+  "image": "https://brown-sophisticated-galliform-885.mypinata.cloud/ipfs/bafybeibfmo3qjwqfntx53l5s736jkokly73yqrflmd7ilr53nanycwmt6m?pinataGatewayToken=WcBvwy4p_johkMIKc7l02v63-v2zgq1f1ckZfYW8GgPoTrUOMLwXYGi5e14-cX2V",
+  "attributes": [
+    { "trait_type": "Blockchain", "value": "Solana" },
+    { "trait_type": "Token Standard", "value": "Token-2022" },
+    { "trait_type": "Category", "value": "Meme-Utility Hybrid" },
+    { "trait_type": "Narrative", "value": "Digital Fuel" },
+    { "trait_type": "Mechanism", "value": "Deflationary" },
+    { "trait_type": "Liquidity Model", "value": "Meteora DLMM" },
+    { "trait_type": "Buyback & Burn", "value": "Daily" },
+    { "trait_type": "Total Supply", "value": "4,200,000,000 LX" },
+    { "trait_type": "Presale Price", "value": "$0.00420" },
+    { "trait_type": "Launch Price", "value": "$0.010" },
+    { "trait_type": "Bonus", "value": "15% (30-day hold requirement)" },
+    { "trait_type": "Airdrop Program", "value": "10M/month for 12 months" },
+    { "trait_type": "Governance", "value": "Squads Multi-Sig Treasury" }
+  ]
+}
