@@ -13,6 +13,8 @@ import {
   TOKEN_2022_PROGRAM_ID,
   ExtensionType,
   getMintLen,
+  TYPE_SIZE,
+  LENGTH_SIZE,
   createAssociatedTokenAccount,
   mintTo,
   setAuthority,
@@ -64,12 +66,9 @@ function getRequiredMintLen() {
     additionalMetadata: [],
   };
 
-  return getMintLen(
-    [ExtensionType.MetadataPointer],
-    {
-      [ExtensionType.TokenMetadata]: pack(metadataForSize).length,
-    }
-  );
+  // TokenMetadata is variable-length TLV data, so its bytes are added manually.
+  const metadataExtensionLen = TYPE_SIZE + LENGTH_SIZE + pack(metadataForSize).length;
+  return getMintLen([ExtensionType.MetadataPointer]) + metadataExtensionLen;
 }
 
 function buildCreateTokenTx(ownerPubkey, feePayerPubkey, lamports, mintLen) {
