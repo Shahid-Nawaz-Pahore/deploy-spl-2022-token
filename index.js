@@ -191,6 +191,121 @@ app.post("/token/deploy/prepare", async (req, res) => {
   }
 });
 
+app.post("/token/deploy/prepare-user", async (req, res) => {
+  try {
+    if (!req.body?.userPubkey) {
+      return res.status(400).json({ error: "userPubkey is required" });
+    }
+
+    const userPubkey = new PublicKey(req.body.userPubkey);
+    const mint = Keypair.generate();
+    const mintLen = getRequiredMintLen();
+    const lamports = await connection.getMinimumBalanceForRentExemption(mintLen);
+
+    const ata = getAssociatedTokenAddressSync(
+      mint.publicKey,
+      userPubkey,
+      false,
+      TOKEN_2022_PROGRAM_ID
+    );
+
+    const tx = new Transaction();
+    tx.add(
+      SystemProgram.createAccount({
+        fromPubkey: userPubkey,
+        newAccountPubkey: mint.publicKey,
+        space: mintLen,
+        lamports,
+        programId: TOKEN_2022_PROGRAM_ID,
+      })
+    );
+
+    tx.add(
+      createInitializeMetadataPointerInstruction(
+        mint.publicKey,
+        userPubkey,
+        mint.publicKey,
+        TOKEN_2022_PROGRAM_ID
+      )
+    );
+
+    tx.add(
+      createInitializeMintInstruction(
+        mint.publicKey,
+        TOKEN_CONFIG.decimals,
+        userPubkey,
+        null,
+        TOKEN_2022_PROGRAM_ID
+      )
+    );
+
+    tx.add(
+      createInitializeInstruction({
+        programId: TOKEN_2022_PROGRAM_ID,
+        metadata: mint.publicKey,
+        updateAuthority: userPubkey,
+        mint: mint.publicKey,
+        mintAuthority: userPubkey,
+        name: TOKEN_CONFIG.name,
+        symbol: TOKEN_CONFIG.symbol,
+        uri: TOKEN_CONFIG.uri,
+      })
+    );
+
+    tx.add(
+      createAssociatedTokenAccountInstruction(
+        userPubkey,
+        ata,
+        userPubkey,
+        mint.publicKey,
+        TOKEN_2022_PROGRAM_ID
+      )
+    );
+
+    tx.add(
+      createMintToInstruction(
+        mint.publicKey,
+        ata,
+        userPubkey,
+        TOKEN_CONFIG.supplyRaw,
+        [],
+        TOKEN_2022_PROGRAM_ID
+      )
+    );
+
+    tx.add(
+      createSetAuthorityInstruction(
+        mint.publicKey,
+        userPubkey,
+        AuthorityType.MintTokens,
+        null,
+        [],
+        TOKEN_2022_PROGRAM_ID
+      )
+    );
+
+    const { blockhash, lastValidBlockHeight } = await connection.getLatestBlockhash("confirmed");
+    tx.recentBlockhash = blockhash;
+    tx.feePayer = userPubkey;
+
+    // Only mint keypair signs here; user wallet signs and broadcasts from frontend.
+    tx.partialSign(mint);
+
+    return res.json({
+      txBase64: tx.serialize({ requireAllSignatures: false }).toString("base64"),
+      mint: mint.publicKey.toBase58(),
+      ata: ata.toBase58(),
+      blockhash,
+      lastValidBlockHeight,
+      owner: userPubkey.toBase58(),
+      supplyRaw: TOKEN_CONFIG.supplyRaw.toString(),
+      decimals: TOKEN_CONFIG.decimals,
+    });
+  } catch (e) {
+    return res.status(500).json({ error: e.message || "prepare-user failed" });
+  }
+});
+
 app.post("/token/deploy/submit", async (req, res) => {
   try {
     const { signedTxBase64 } = req.body || {};
